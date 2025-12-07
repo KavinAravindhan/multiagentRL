@@ -1,0 +1,12 @@
+jax>=0.8.0
+jaxlib>=0.8.0
+keras>=3.12.0
+numpy>=2.0.0
+optax>=0.2.0
+jaxmarl>=0.1.0
+gymnax>=0.0.6
+chex>=0.1.0
+flax>=0.8.0
+matplotlib>=3.8.0
+tensorboard>=2.15.0
+tqdm>=4.66.0

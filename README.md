@@ -270,7 +270,7 @@ If you use this code, please cite:
 ```bibtex
 @misc{iop_overcooked_v2_2025,
   title={Internal Other-Play for Zero-Shot Coordination in Overcooked V2},
-  author={Your Name},
+  author={Prabakaran, Kavin, Priyanka},
   year={2025}
 }
 ```

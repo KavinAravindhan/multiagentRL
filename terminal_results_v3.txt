@@ -1,4 +1,4 @@
-python3 train_grpo.py \
+(marl) kavin@Kavins-MacBook-Pro-239 multiagentRL % python3 train_grpo.py \
     --use_wandb \
     --num_iterations 100 \
     --episode_steps 50 \
@@ -8,3 +8,215 @@ python3 train_grpo.py \
     --num_ppo_epochs 4 \
     --log_interval 10 \
     --save_interval 25
+
+================================================================================
+GRPO Training for Overcooked V2
+================================================================================
+
+1. Creating environment...
+✓ Environment created (max_steps=100)
+
+2. Creating agent...
+✓ Agent created with 839,147 parameters
+  - Encoder dim: 128
+  - GRU hidden dim: 256
+  - MoE experts: 4
+
+3. Creating GRPO trainer...
+
+================================================================================
+JAX Device Configuration
+================================================================================
+Available devices: [CpuDevice(id=0)]
+Default backend: cpu
+⚠ Using CPU (consider enabling GPU/MPS for faster training)
+================================================================================
+
+wandb: Currently logged in as: kavin_aravindhan (orcs_4529_rl) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.23.1
+wandb: Run data is saved locally in /Users/kavin/Columbia/Classes - Semesters/Fall 2025/Reinforcement Learning/multiagentRL/wandb/run-20251207_233048-tk6ff1rz
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run grpo_8cohorts_20251207_233045
+wandb: ⭐️ View project at https://wandb.ai/orcs_4529_rl/marl
+wandb: 🚀 View run at https://wandb.ai/orcs_4529_rl/marl/runs/tk6ff1rz
+✓ Weights & Biases initialized
+✓ Trainer initialized
+
+4. Training Configuration:
+  - Iterations: 100
+  - Episode steps: 50
+  - Cohorts: 8
+  - Top-K: 4
+  - Learning rate: 0.001
+  - PPO epochs: 4
+  - Expert perturbation: True
+  - W&B tracking: True
+  - W&B project: marl
+  - W&B run: grpo_8cohorts_20251207_233045
+
+5. Starting training...
+================================================================================
+
+
+Starting GRPO training for 100 iterations...
+Cohorts: 8, Top-K: 4, PPO epochs: 4
+Learning rate: 0.001, Clip ratio: 0.2
+Episode steps: 50
+
+Training:   0%|                                                                                                                                      | 0/100 [00:00<?, ?it/s]/opt/anaconda3/envs/marl/lib/python3.11/site-packages/keras/src/layers/layer.py:970: UserWarning: Layer 'gumbel_action_head' (of type GumbelActionHead) was passed an input with a mask attached to it. However, this layer does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+  warnings.warn(
+/opt/anaconda3/envs/marl/lib/python3.11/site-packages/keras/src/layers/layer.py:970: UserWarning: Layer 'overcooked_v2_agent' (of type OvercookedV2Agent) was passed an input with a mask attached to it. However, this layer does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+  warnings.warn(
+Training:   9%|███████████▏                                                                                                                | 9/100 [06:29<1:07:10, 44.29s/it]
+[Iter 10] Steps: 4000
+  Reward: 60.00 ± 30.00 | Max: 100.00
+  Soups: 3.00 | Max: 5
+  Policy: -0.0000 | Value: 363.1024
+  KL: -0.0005 | Entropy: 0.2694 | Clip: 0.005
+  Grad Norm: 1.5000
+  Diversity: σ=30.00 | Action H=0.194 | Routing H=-0.000
+Training:  19%|███████████████████████▎                                                                                                   | 19/100 [14:04<1:02:14, 46.10s/it]
+[Iter 20] Steps: 8000
+  Reward: 50.00 ± 28.28 | Max: 100.00
+  Soups: 2.50 | Max: 5
+  Policy: 0.0000 | Value: 344.2749
+  KL: 0.0000 | Entropy: 0.0023 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=28.28 | Action H=-0.000 | Routing H=-0.000
+Training:  24%|██████████████████████████████                                                                                               | 24/100 [18:00<59:31, 47.00s/it]
+  💾 Saved checkpoint: checkpoints/checkpoint_25.keras
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+Training:  29%|████████████████████████████████████▎                                                                                        | 29/100 [21:52<54:45, 46.27s/it]
+[Iter 30] Steps: 12000
+  Reward: 45.00 ± 40.93 | Max: 120.00
+  Soups: 2.25 | Max: 6
+  Policy: 0.0000 | Value: 383.6259
+  KL: -0.0000 | Entropy: 0.0034 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=40.93 | Action H=-0.000 | Routing H=-0.000
+Training:  39%|████████████████████████████████████████████████▊                                                                            | 39/100 [29:37<47:45, 46.98s/it]
+[Iter 40] Steps: 16000
+  Reward: 67.50 ± 19.84 | Max: 100.00
+  Soups: 3.38 | Max: 5
+  Policy: 0.0000 | Value: 386.7957
+  KL: 0.0000 | Entropy: 0.0042 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=19.84 | Action H=-0.000 | Routing H=-0.000
+Training:  49%|█████████████████████████████████████████████████████████████▎                                                               | 49/100 [37:27<39:30, 46.48s/it]
+[Iter 50] Steps: 20000
+  Reward: 52.50 ± 22.22 | Max: 80.00
+  Soups: 2.62 | Max: 4
+  Policy: 0.0000 | Value: 434.9452
+  KL: 0.0000 | Entropy: 0.0038 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=22.22 | Action H=-0.000 | Routing H=-0.000
+
+  💾 Saved checkpoint: checkpoints/checkpoint_50.keras
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+Training:  59%|█████████████████████████████████████████████████████████████████████████▊                                                   | 59/100 [45:16<32:03, 46.92s/it]
+[Iter 60] Steps: 24000
+  Reward: 65.00 ± 39.69 | Max: 160.00
+  Soups: 3.25 | Max: 8
+  Policy: 0.0000 | Value: 501.5902
+  KL: -0.0000 | Entropy: 0.0045 | Clip: 0.000
+  Grad Norm: 1.8075
+  Diversity: σ=39.69 | Action H=0.010 | Routing H=-0.000
+Training:  69%|██████████████████████████████████████████████████████████████████████████████████████▎                                      | 69/100 [53:01<23:57, 46.37s/it]
+[Iter 70] Steps: 28000
+  Reward: 65.00 ± 23.98 | Max: 100.00
+  Soups: 3.25 | Max: 5
+  Policy: 0.0000 | Value: 324.8877
+  KL: 0.0000 | Entropy: 0.0060 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=23.98 | Action H=-0.000 | Routing H=-0.000
+Training:  74%|████████████████████████████████████████████████████████████████████████████████████████████▌                                | 74/100 [56:57<20:22, 47.02s/it]
+  💾 Saved checkpoint: checkpoints/checkpoint_75.keras
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+Training:  79%|█████████████████████████████████████████████████████████████████████████████████████████████████▏                         | 79/100 [1:00:51<16:30, 47.15s/it]
+[Iter 80] Steps: 32000
+  Reward: 50.00 ± 34.64 | Max: 100.00
+  Soups: 2.50 | Max: 5
+  Policy: 0.0000 | Value: 406.1383
+  KL: -0.0000 | Entropy: 0.0060 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=34.64 | Action H=0.010 | Routing H=-0.000
+Training:  89%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████▍             | 89/100 [1:08:41<08:28, 46.27s/it]
+[Iter 90] Steps: 36000
+  Reward: 35.00 ± 27.84 | Max: 100.00
+  Soups: 1.75 | Max: 5
+  Policy: -0.0007 | Value: 432.6739
+  KL: 0.0002 | Entropy: 0.0100 | Clip: 0.001
+  Grad Norm: 2.0000
+  Diversity: σ=27.84 | Action H=0.019 | Routing H=-0.000
+Training:  99%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████▊ | 99/100 [1:16:16<00:45, 45.66s/it]
+[Iter 100] Steps: 40000
+  Reward: 67.50 ± 35.97 | Max: 100.00
+  Soups: 3.38 | Max: 5
+  Policy: 0.0000 | Value: 455.7111
+  KL: -0.0000 | Entropy: 0.0084 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=35.97 | Action H=-0.000 | Routing H=-0.000
+
+  💾 Saved checkpoint: checkpoints/checkpoint_100.keras
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+Training: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 100/100 [1:17:02<00:00, 46.23s/it]
+
+================================================================================
+Training completed!
+================================================================================
+
+
+[Iter 100] Steps: 40000
+  Reward: 67.50 ± 35.97 | Max: 100.00
+  Soups: 3.38 | Max: 5
+  Policy: 0.0000 | Value: 455.7111
+  KL: -0.0000 | Entropy: 0.0084 | Clip: 0.000
+  Grad Norm: 2.0000
+  Diversity: σ=35.97 | Action H=-0.000 | Routing H=-0.000
+
+================================================================================
+Training Complete!
+================================================================================
+
+Final Performance:
+  - Mean reward: 67.50
+  - Mean soups: 3.38
+  - Max reward: 100.00
+  - Max soups: 5
+  - Total steps: 40000
+wandb: 
+wandb: Run history:
+wandb:      action_entropy █▁▁▁▁▁▁▁▂▁
+wandb:           iteration ▁▂▃▃▄▅▆▆▇█
+wandb:          max_reward ▃▃▅▃▁█▃▃▃▃
+wandb:           max_soups ▃▃▅▃▁█▃▃▃▃
+wandb:  mean_clip_fraction █▁▁▁▁▁▁▁▃▁
+wandb:        mean_entropy █▁▁▁▁▁▁▁▁▁
+wandb: mean_episode_length ▁▁▁▁▁▁▁▁▁▁
+wandb:      mean_grad_norm ▁████▅████
+wandb:         mean_kl_div ▁▆▆▆▆▆▆▅█▅
+wandb:     mean_mean_ratio █▂▂▂▂▂▂▂▁▂
+wandb:                 +12 ...
+wandb: 
+wandb: Run summary:
+wandb:      action_entropy -0.0
+wandb:           iteration 100
+wandb:          max_reward 100
+wandb:           max_soups 5
+wandb:  mean_clip_fraction 0
+wandb:        mean_entropy 0.00839
+wandb: mean_episode_length 50
+wandb:      mean_grad_norm 2
+wandb:         mean_kl_div -3e-05
+wandb:     mean_mean_ratio 1.00003
+wandb:                 +12 ...
+wandb: 
+wandb: 🚀 View run grpo_8cohorts_20251207_233045 at: https://wandb.ai/orcs_4529_rl/marl/runs/tk6ff1rz
+wandb: ⭐️ View project at: https://wandb.ai/orcs_4529_rl/marl
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 4 other file(s)
+wandb: Find logs at: ./wandb/run-20251207_233048-tk6ff1rz/logs
+
+✓ Weights & Biases run finished
+
+✓ Training completed successfully!
+(marl) kavin@Kavins-MacBook-Pro-239 multiagentRL % 

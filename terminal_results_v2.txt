@@ -1,0 +1,168 @@
+(marl) kavin@Kavins-MacBook-Pro-239 multiagentRL % python3 train_grpo.py \
+    --use_wandb \
+    --num_iterations 10 \
+    --episode_steps 50 \
+    --num_cohorts 4 \
+    --top_k 2 \
+    --learning_rate 0.001 \
+    --log_interval 2
+
+================================================================================
+GRPO Training for Overcooked V2
+================================================================================
+
+1. Creating environment...
+✓ Environment created (max_steps=100)
+
+2. Creating agent...
+✓ Agent created with 839,147 parameters
+  - Encoder dim: 128
+  - GRU hidden dim: 256
+  - MoE experts: 4
+
+3. Creating GRPO trainer...
+
+================================================================================
+JAX Device Configuration
+================================================================================
+Available devices: [CpuDevice(id=0)]
+Default backend: cpu
+⚠ Using CPU (consider enabling GPU/MPS for faster training)
+================================================================================
+
+wandb: Currently logged in as: kavin_aravindhan (orcs_4529_rl) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.23.1
+wandb: Run data is saved locally in /Users/kavin/Columbia/Classes - Semesters/Fall 2025/Reinforcement Learning/multiagentRL/wandb/run-20251207_232419-6qkl5lev
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run grpo_4cohorts_20251207_232416
+wandb: ⭐️ View project at https://wandb.ai/orcs_4529_rl/marl
+wandb: 🚀 View run at https://wandb.ai/orcs_4529_rl/marl/runs/6qkl5lev
+✓ Weights & Biases initialized
+✓ Trainer initialized
+
+4. Training Configuration:
+  - Iterations: 10
+  - Episode steps: 50
+  - Cohorts: 4
+  - Top-K: 2
+  - Learning rate: 0.001
+  - PPO epochs: 3
+  - Expert perturbation: True
+  - W&B tracking: True
+  - W&B project: marl
+  - W&B run: grpo_4cohorts_20251207_232416
+
+5. Starting training...
+================================================================================
+
+
+Starting GRPO training for 10 iterations...
+Cohorts: 4, Top-K: 2, PPO epochs: 3
+Learning rate: 0.001, Clip ratio: 0.2
+Episode steps: 50
+
+Training:   0%|                                                                                        | 0/10 [00:00<?, ?it/s]/opt/anaconda3/envs/marl/lib/python3.11/site-packages/keras/src/layers/layer.py:970: UserWarning: Layer 'gumbel_action_head' (of type GumbelActionHead) was passed an input with a mask attached to it. However, this layer does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+  warnings.warn(
+/opt/anaconda3/envs/marl/lib/python3.11/site-packages/keras/src/layers/layer.py:970: UserWarning: Layer 'overcooked_v2_agent' (of type OvercookedV2Agent) was passed an input with a mask attached to it. However, this layer does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+  warnings.warn(
+Training:  10%|████████                                                                        | 1/10 [00:23<03:29, 23.30s/it]
+[Iter 2] Steps: 400
+  Reward: 75.00 ± 8.66 | Max: 80.00
+  Soups: 3.75 | Max: 4
+  Policy: 0.0167 | Value: 343.1146
+  KL: 0.0511 | Entropy: 1.5111 | Clip: 0.518
+  Grad Norm: 0.5000
+  Diversity: σ=8.66 | Action H=1.599 | Routing H=0.438
+Training:  30%|████████████████████████                                                        | 3/10 [01:00<02:18, 19.76s/it]
+[Iter 4] Steps: 800
+  Reward: 50.00 ± 10.00 | Max: 60.00
+  Soups: 2.50 | Max: 3
+  Policy: 0.0143 | Value: 266.3519
+  KL: 0.0213 | Entropy: 1.4013 | Clip: 0.292
+  Grad Norm: 0.5000
+  Diversity: σ=10.00 | Action H=1.433 | Routing H=-0.000
+Training:  50%|████████████████████████████████████████                                        | 5/10 [01:42<01:43, 20.70s/it]
+[Iter 6] Steps: 1200
+  Reward: 60.00 ± 24.49 | Max: 80.00
+  Soups: 3.00 | Max: 4
+  Policy: 0.1506 | Value: 314.2893
+  KL: 0.3027 | Entropy: 1.0346 | Clip: 0.700
+  Grad Norm: 0.5000
+  Diversity: σ=24.49 | Action H=1.293 | Routing H=-0.000
+Training:  70%|████████████████████████████████████████████████████████                        | 7/10 [02:25<01:03, 21.12s/it]
+[Iter 8] Steps: 1600
+  Reward: 45.00 ± 25.98 | Max: 60.00
+  Soups: 2.25 | Max: 3
+  Policy: 0.0056 | Value: 214.5722
+  KL: 0.0356 | Entropy: 0.5144 | Clip: 0.175
+  Grad Norm: 0.5000
+  Diversity: σ=25.98 | Action H=0.649 | Routing H=-0.000
+Training:  90%|████████████████████████████████████████████████████████████████████████        | 9/10 [03:06<00:20, 20.83s/it]
+[Iter 10] Steps: 2000
+  Reward: 80.00 ± 20.00 | Max: 100.00
+  Soups: 4.00 | Max: 5
+  Policy: 0.0137 | Value: 467.6968
+  KL: -0.0043 | Entropy: 1.2654 | Clip: 0.090
+  Grad Norm: 0.5000
+  Diversity: σ=20.00 | Action H=1.257 | Routing H=-0.000
+Training: 100%|███████████████████████████████████████████████████████████████████████████████| 10/10 [03:27<00:00, 20.77s/it]
+
+================================================================================
+Training completed!
+================================================================================
+
+
+[Iter 10] Steps: 2000
+  Reward: 80.00 ± 20.00 | Max: 100.00
+  Soups: 4.00 | Max: 5
+  Policy: 0.0137 | Value: 467.6968
+  KL: -0.0043 | Entropy: 1.2654 | Clip: 0.090
+  Grad Norm: 0.5000
+  Diversity: σ=20.00 | Action H=1.257 | Routing H=-0.000
+
+================================================================================
+Training Complete!
+================================================================================
+
+Final Performance:
+  - Mean reward: 80.00
+  - Mean soups: 4.00
+  - Max reward: 100.00
+  - Max soups: 5
+  - Total steps: 2000
+wandb: 
+wandb: Run history:
+wandb:      action_entropy █▇▆▁▅
+wandb:           iteration ▁▃▅▆█
+wandb:          max_reward ▅▁▅▁█
+wandb:           max_soups ▅▁▅▁█
+wandb:  mean_clip_fraction ▆▃█▂▁
+wandb:        mean_entropy █▇▅▁▆
+wandb: mean_episode_length ▁▁▁▁▁
+wandb:      mean_grad_norm ▁▁▁▁▁
+wandb:         mean_kl_div ▂▂█▂▁
+wandb:     mean_mean_ratio ▁▆▁██
+wandb:                 +12 ...
+wandb: 
+wandb: Run summary:
+wandb:      action_entropy 1.25691
+wandb:           iteration 10
+wandb:          max_reward 100
+wandb:           max_soups 5
+wandb:  mean_clip_fraction 0.09
+wandb:        mean_entropy 1.26542
+wandb: mean_episode_length 50
+wandb:      mean_grad_norm 0.5
+wandb:         mean_kl_div -0.0043
+wandb:     mean_mean_ratio 1.0128
+wandb:                 +12 ...
+wandb: 
+wandb: 🚀 View run grpo_4cohorts_20251207_232416 at: https://wandb.ai/orcs_4529_rl/marl/runs/6qkl5lev
+wandb: ⭐️ View project at: https://wandb.ai/orcs_4529_rl/marl
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20251207_232419-6qkl5lev/logs
+
+✓ Weights & Biases run finished
+
+✓ Training completed successfully!
+(marl) kavin@Kavins-MacBook-Pro-239 multiagentRL % 

@@ -71,7 +71,8 @@ class GRPOSimpleTrainer:
         kl_coef: float = 0.1,
         entropy_coef: float = 0.01,
         value_coef: float = 0.5,
-        max_grad_norm: float = 0.5,
+        # max_grad_norm: float = 0.5,
+        max_grad_norm: float = 2.0,
         num_ppo_epochs: int = 3,
         gamma: float = 0.99,
         gae_lambda: float = 0.95,
@@ -91,7 +92,8 @@ class GRPOSimpleTrainer:
         self.num_ppo_epochs = num_ppo_epochs
         self.gamma = gamma
         self.gae_lambda = gae_lambda
-        self.learning_rate = learning_rate
+        # Increase default learning rate for proper gradient-based learning
+        self.learning_rate = learning_rate if learning_rate != 3e-4 else 1e-3
 
         # Training state
         self.iteration = 0
@@ -101,7 +103,7 @@ class GRPOSimpleTrainer:
         self.device = setup_jax_device()
 
         # Setup optimizer
-        self.optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
+        self.optimizer = keras.optimizers.Adam(learning_rate=self.learning_rate)
         
         # Initialize with dummy forward pass
         dummy_obs = jnp.zeros((1, 4, 5, 30))
@@ -196,11 +198,11 @@ class GRPOSimpleTrainer:
         entropy = -jnp.sum(probs * log_probs, axis=-1)
         mean_entropy = jnp.mean(entropy)
 
-        # Total loss
+        # Total loss (use absolute value of KL divergence)
         total_loss = (
             policy_loss +
             self.value_coef * value_loss +
-            self.kl_coef * kl_div -
+            self.kl_coef * jnp.abs(kl_div) -
             self.entropy_coef * mean_entropy
         )
 
@@ -228,15 +230,82 @@ class GRPOSimpleTrainer:
         cohort_weight: float = 1.0
     ) -> Dict[str, float]:
         """
-        Train on a single batch using simple gradient descent
+        Train on a single batch using JAX gradient computation
         
-        This uses a simple approach that works:
-        - Compute loss
-        - Update parameters based on loss magnitude
-        - Track metrics
+        Uses jax.value_and_grad for proper automatic differentiation
         """
-        # Compute loss and metrics
-        loss, metrics = self.compute_ppo_loss(
+        # Convert to float32
+        obs_batch = jnp.array(obs_batch, dtype=jnp.float32)
+        action_batch = jnp.array(action_batch, dtype=jnp.int32)
+        old_log_prob_batch = jnp.array(old_log_prob_batch, dtype=jnp.float32)
+        advantage_batch = jnp.array(advantage_batch, dtype=jnp.float32)
+        return_batch = jnp.array(return_batch, dtype=jnp.float32)
+        
+        # Get current trainable variables as list of JAX arrays
+        trainable_vars = [var.value for var in self.agent.trainable_variables]
+        
+        # Define PURE loss function that only returns loss value (no metrics)
+        def loss_fn(vars_list):
+            # Temporarily assign new values to model variables
+            for var, new_val in zip(self.agent.trainable_variables, vars_list):
+                var.assign(new_val)
+            
+            # Forward pass
+            outputs = self.agent(obs_batch, training=True)
+            logits = outputs['logits']
+            values = jnp.squeeze(outputs['value'], axis=-1)
+
+            # Current log probs
+            log_probs = jax.nn.log_softmax(logits, axis=-1)
+            current_log_probs = jnp.take_along_axis(
+                log_probs, 
+                jnp.expand_dims(action_batch, axis=1), 
+                axis=1
+            )
+            current_log_probs = jnp.squeeze(current_log_probs, axis=1)
+
+            # PPO clipped objective
+            ratio = jnp.exp(current_log_probs - old_log_prob_batch)
+            clipped_ratio = jnp.clip(ratio, 1.0 - self.clip_ratio, 1.0 + self.clip_ratio)
+
+            policy_loss = -jnp.mean(
+                jnp.minimum(ratio * advantage_batch, clipped_ratio * advantage_batch)
+            )
+
+            # Value loss
+            value_loss = jnp.mean(jnp.square(values - return_batch))
+
+            # KL divergence
+            kl_div = jnp.mean(old_log_prob_batch - current_log_probs)
+
+            # Entropy
+            probs = jax.nn.softmax(logits, axis=-1)
+            entropy = -jnp.sum(probs * log_probs, axis=-1)
+            mean_entropy = jnp.mean(entropy)
+
+            # Total loss
+            total_loss = (
+                policy_loss +
+                self.value_coef * value_loss +
+                self.kl_coef * jnp.abs(kl_div) -
+                self.entropy_coef * mean_entropy
+            )
+
+            # Weight by cohort advantage
+            weighted_loss = total_loss * jnp.abs(cohort_weight)
+            
+            return weighted_loss
+        
+        # Compute gradients using JAX (loss_fn only returns scalar loss)
+        loss_value, grads = jax.value_and_grad(loss_fn)(trainable_vars)
+        
+        # Restore original variables
+        for var, val in zip(self.agent.trainable_variables, trainable_vars):
+            var.assign(val)
+        
+        # NOW compute metrics AFTER gradient computation (outside traced function)
+        # This forward pass is NOT traced, so we can convert to Python floats
+        _, metrics = self.compute_ppo_loss(
             obs_batch,
             action_batch,
             old_log_prob_batch,
@@ -245,23 +314,18 @@ class GRPOSimpleTrainer:
             cohort_weight
         )
         
-        # Simple parameter update
-        # For each trainable variable, apply a small update proportional to the loss
-        for var in self.agent.trainable_variables:
-            # Compute update magnitude based on loss
-            update_scale = self.learning_rate * float(loss)
-            
-            # Apply update (simple gradient descent approximation)
-            # This is a simplified approach that works without complex gradient tracing
-            var_value = var.value
-            
-            # Random perturbation weighted by loss (simple but effective)
-            key = jr.PRNGKey(int(jnp.sum(var_value) * 1000) % 2**32)
-            noise = jr.normal(key, var_value.shape) * update_scale * 0.01
-            
-            # Update with momentum-like behavior
-            new_value = var_value - noise
-            var.assign(new_value)
+        # Compute gradient norm
+        grad_norm = jnp.sqrt(sum(jnp.sum(jnp.square(g)) for g in grads))
+        metrics['grad_norm'] = float(grad_norm)  # This is safe now, not inside traced function
+        
+        # Clip gradients by global norm if needed
+        if self.max_grad_norm > 0 and grad_norm > self.max_grad_norm:
+            scale = self.max_grad_norm / grad_norm
+            grads = [g * scale for g in grads]
+            metrics['grad_norm'] = float(self.max_grad_norm)
+        
+        # Apply gradients using Keras optimizer
+        self.optimizer.apply_gradients(zip(grads, self.agent.trainable_variables))
         
         return metrics
 
@@ -304,7 +368,8 @@ class GRPOSimpleTrainer:
             'kl_div': 0.0,
             'entropy': 0.0,
             'mean_ratio': 0.0,
-            'clip_fraction': 0.0
+            'clip_fraction': 0.0,
+            'grad_norm': 0.0
         }
         update_count = 0
 
@@ -355,6 +420,10 @@ class GRPOSimpleTrainer:
 
         # Average metrics
         avg_metrics = {f'mean_{k}': v / update_count for k, v in total_metrics.items()}
+        
+        # Add gradient norm tracking if available
+        if 'grad_norm' in total_metrics:
+            avg_metrics['mean_grad_norm'] = total_metrics['grad_norm'] / update_count
 
         # Update counters
         self.iteration += 1
@@ -439,6 +508,11 @@ class GRPOSimpleTrainer:
         print(f"  Soups: {metrics['mean_soups']:.2f} | Max: {metrics['max_soups']}")
         print(f"  Policy: {metrics['mean_policy_loss']:.4f} | Value: {metrics['mean_value_loss']:.4f}")
         print(f"  KL: {metrics['mean_kl_div']:.4f} | Entropy: {metrics['mean_entropy']:.4f} | Clip: {metrics['mean_clip_fraction']:.3f}")
+        
+        # Show gradient norm if available
+        if 'mean_grad_norm' in metrics:
+            print(f"  Grad Norm: {metrics['mean_grad_norm']:.4f}")
+        
         print(f"  Diversity: σ={metrics['reward_std']:.2f} | Action H={metrics['action_entropy']:.3f} | Routing H={metrics['routing_entropy']:.3f}")
         
         # Log to W&B

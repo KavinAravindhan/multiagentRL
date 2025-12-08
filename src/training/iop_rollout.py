@@ -142,7 +142,7 @@ def rollout_single_cohort(
             # Store for GRPO
             log_probs.append(float(outputs['log_probs'][0]))
             values.append(float(outputs['value'][0, 0]))
-            routing_weights_step.append(outputs['routing_weights'][0].numpy())
+            routing_weights_step.append(np.array(outputs['routing_weights'][0]))
 
         # Store trajectory data
         trajectory['actions'].append(actions)
@@ -150,8 +150,8 @@ def rollout_single_cohort(
         trajectory['values'].append(values)
         trajectory['routing_weights'].append(routing_weights_step)
         trajectory['hiddens'].append({
-            'agent_0': hidden_states['agent_0'][0].numpy(),
-            'agent_1': hidden_states['agent_1'][0].numpy()
+            'agent_0': np.array(hidden_states['agent_0'][0]),
+            'agent_1': np.array(hidden_states['agent_1'][0])
         })
 
         # Environment step
